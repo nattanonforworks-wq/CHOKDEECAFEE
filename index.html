@@ -531,6 +531,12 @@
       color: var(--line-dark);
     }
 
+    .badge-missing {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid rgba(220, 38, 38, 0.25);
+    }
+
     .cart-items {
       max-height: 360px;
       overflow-y: auto;
@@ -606,6 +612,29 @@
       font-size: 0.78rem;
       color: var(--danger);
       font-weight: 700;
+    }
+
+    .cart-missing-box {
+      margin: 0 16px 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+      border: 1px dashed var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cart-missing-box.has-missing {
+      background: var(--danger-soft);
+      border-color: rgba(220, 38, 38, 0.35);
+    }
+
+    .cart-missing-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
 
     .cart-footer {
@@ -806,7 +835,7 @@
 
     .line-preview-box textarea {
       width: 100%;
-      min-height: 205px;
+      min-height: 225px;
       background: var(--surface-soft);
       font-size: 0.86rem;
       line-height: 1.55;
@@ -1094,6 +1123,7 @@
     .receipt-row {
       display: flex;
       justify-content: space-between;
+      align-items: center;
       gap: 8px;
       margin-bottom: 6px;
     }
@@ -1102,6 +1132,14 @@
       border: none;
       border-top: 1px dashed var(--border-strong);
       margin: 10px 0;
+    }
+
+    .receipt-missing-panel {
+      background: var(--danger-soft);
+      border: 1px solid rgba(220, 38, 38, 0.28);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-top: 10px;
     }
 
     /* Toast */
@@ -1281,6 +1319,28 @@
 
           <div id="cartItemsContainer" class="cart-items"></div>
 
+          <!-- Missing Cups Control in Cart (Before Checkout) -->
+          <div id="cartMissingBox" class="cart-missing-box" style="display:none;">
+            <div class="cart-missing-top">
+              <div>
+                <div style="font-size:0.84rem; font-weight:800; color:var(--danger);">⚠️ บันทึกแก้วขาดในออร์เดอร์นี้</div>
+                <div class="drink-subprice">ระบุจำนวนแก้วที่ทำ/ส่งขาดในบิลนี้</div>
+              </div>
+              <div class="qty-ctrl">
+                <button type="button" class="qty-btn" onclick="changeCartMissingCups(-1)">-</button>
+                <span id="cartMissingCupsDisplay" style="min-width:24px; text-align:center; font-weight:900; color:var(--danger);">0</span>
+                <button type="button" class="qty-btn" onclick="changeCartMissingCups(1)">+</button>
+              </div>
+            </div>
+            <input
+              type="text"
+              id="cartMissingNoteInput"
+              placeholder="ระบุรายละเอียดแก้วที่ขาด (เช่น ขาดชาไทย 1 แก้ว)"
+              style="width:100%; font-size:0.82rem; padding:7px 10px; display:none;"
+              oninput="state.cartMissingNote = this.value"
+            />
+          </div>
+
           <div class="cart-footer">
             <div class="total-line">
               <span style="font-weight:800; color:var(--text-muted);">ยอดรวมสุทธิ</span>
@@ -1304,7 +1364,7 @@
       <div class="section-head">
         <div>
           <h2 class="section-title">สรุปยอดขายและประวัติบิล</h2>
-          <p class="section-sub">แยกยอดขาย 4 ช่องทาง: หน้าร้าน, กลับบ้าน (Take Away), Grab, LINE MAN และวิธีชำระเงิน</p>
+          <p class="section-sub">แยกยอดขาย 4 ช่องทาง, สรุปจำนวนแก้วขาดต่อบิลและรวมทั้งหมด</p>
         </div>
         <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
           <input type="date" id="salesDateInput" onchange="setSalesDateMode('date', this.value)" />
@@ -1328,6 +1388,11 @@
           <div class="kpi-label">จำนวนบิลทั้งหมด</div>
           <div id="kpiTotalBills" class="kpi-value">0 บิล</div>
           <div id="kpiDateScopeLabel" class="kpi-meta">วันที่เลือก</div>
+        </div>
+        <div class="kpi-card" style="border-color: rgba(220, 38, 38, 0.35);">
+          <div class="kpi-label" style="color:var(--danger);">⚠️ แก้วขาดรวมทั้งหมด</div>
+          <div id="kpiMissingCups" class="kpi-value" style="color:var(--danger);">0 แก้ว</div>
+          <div id="kpiMissingBills" class="kpi-meta">0 บิลที่มีรายการขาด</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">🏪 หน้าร้าน (Walk-in)</div>
@@ -1393,6 +1458,7 @@
             <button type="button" id="hist-filter-takeaway" class="cat-pill" onclick="setHistoryChannelFilter('takeaway')">กลับบ้าน</button>
             <button type="button" id="hist-filter-grab" class="cat-pill" onclick="setHistoryChannelFilter('grab')">Grab</button>
             <button type="button" id="hist-filter-lineman" class="cat-pill" onclick="setHistoryChannelFilter('lineman')">LINE MAN</button>
+            <button type="button" id="hist-filter-missing" class="cat-pill" onclick="setHistoryChannelFilter('missing')">⚠️ บิลที่ขาด</button>
           </div>
         </div>
 
@@ -1404,6 +1470,7 @@
                 <th>เวลา</th>
                 <th>ช่องทาง</th>
                 <th>รายการสินค้า</th>
+                <th>สถานะแก้วขาด</th>
                 <th>ชำระโดย</th>
                 <th class="num-col">ยอดรวม</th>
                 <th>จัดการ</th>
@@ -1709,6 +1776,7 @@
         <div style="text-align:center; background:var(--bg-warm); padding:12px; border-radius:var(--radius-md); margin-bottom:14px;">
           <div style="font-size:0.84rem; color:var(--text-muted); font-weight:700;">ยอดที่ต้องชำระ</div>
           <div id="checkoutAmountDisplay" style="font-size:2rem; font-weight:900; color:var(--amber-dark);">฿0</div>
+          <div id="checkoutMissingSummaryBadge" style="margin-top:6px;"></div>
         </div>
 
         <!-- Cash Section -->
@@ -1785,7 +1853,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 3: RECEIPT DETAIL ==================== -->
+  <!-- ==================== MODAL 3: RECEIPT DETAIL & EDIT MISSING CUPS ==================== -->
   <div id="receiptModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="receiptModalTitle">
     <div class="modal-box">
       <div class="modal-header">
@@ -2059,6 +2127,8 @@
       channelOrderNote: '',
       category: 'ทั้งหมด',
       cart: [],
+      cartMissingCups: 0,
+      cartMissingNote: '',
       salesDateMode: 'today',
       salesSelectedDate: getTodayISO(),
       historyChannelFilter: 'all',
@@ -2122,6 +2192,12 @@
       if (channel === 'grab') return '<span class="badge badge-grab">🟢 Grab</span>';
       if (channel === 'lineman') return '<span class="badge badge-lineman">🟩 LINE MAN</span>';
       return '<span class="badge badge-walkin">🏪 หน้าร้าน</span>';
+    }
+
+    function getOrderMissingCups(order) {
+      const maxCups = Math.max(0, Math.round(Number(order?.totalCups) || 0));
+      const rawMissing = Math.max(0, Math.round(Number(order?.missingCups) || 0));
+      return Math.min(maxCups, rawMissing);
     }
 
     // =========================================================================
@@ -2848,8 +2924,24 @@
       updateCheckoutButtonsForChannel();
     }
 
+    function changeCartMissingCups(delta) {
+      const { totalCups } = getCartSummary();
+      const nextVal = Math.max(0, Math.min(totalCups, state.cartMissingCups + delta));
+      state.cartMissingCups = nextVal;
+      if (nextVal === 0) {
+        state.cartMissingNote = '';
+        const inp = document.getElementById('cartMissingNoteInput');
+        if (inp) inp.value = '';
+      }
+      renderCart();
+    }
+
     function clearCart() {
       state.cart = [];
+      state.cartMissingCups = 0;
+      state.cartMissingNote = '';
+      const missingNoteInp = document.getElementById('cartMissingNoteInput');
+      if (missingNoteInp) missingNoteInp.value = '';
       renderCart();
       updateCheckoutButtonsForChannel();
     }
@@ -2859,8 +2951,12 @@
       const hadNote = Boolean((state.channelOrderNote || '').trim());
       state.cart = [];
       state.channelOrderNote = '';
+      state.cartMissingCups = 0;
+      state.cartMissingNote = '';
       const noteInput = document.getElementById('channelOrderNoteInput');
       if (noteInput) noteInput.value = '';
+      const missingNoteInp = document.getElementById('cartMissingNoteInput');
+      if (missingNoteInp) missingNoteInp.value = '';
       renderCart();
       updateCheckoutButtonsForChannel();
       if (hadItems || hadNote) {
@@ -2888,6 +2984,10 @@
       const clearBtn = document.getElementById('clearCartBtn');
       const clearOrderBtn = document.getElementById('clearCustomerOrderBtn');
 
+      const missingBox = document.getElementById('cartMissingBox');
+      const missingDisp = document.getElementById('cartMissingCupsDisplay');
+      const missingNoteInp = document.getElementById('cartMissingNoteInput');
+
       if (badgeEl) {
         const clsMap = {
           walkin: 'badge-walkin',
@@ -2906,11 +3006,31 @@
       }
 
       const { totalCups, totalAmount } = getCartSummary();
+      if (state.cartMissingCups > totalCups) {
+        state.cartMissingCups = totalCups;
+      }
+
       const hasNote = Boolean((state.channelOrderNote || '').trim());
-      if (countEl) countEl.textContent = `${totalCups} แก้ว`;
+      if (countEl) {
+        countEl.textContent = state.cartMissingCups > 0
+          ? `${totalCups} แก้ว (ขาด ${state.cartMissingCups} แก้ว)`
+          : `${totalCups} แก้ว`;
+      }
       if (totalEl) totalEl.textContent = `฿${totalAmount.toLocaleString()}`;
       if (clearBtn) clearBtn.disabled = state.cart.length === 0;
       if (clearOrderBtn) clearOrderBtn.disabled = state.cart.length === 0 && !hasNote;
+
+      if (missingBox && missingDisp && missingNoteInp) {
+        if (state.cart.length === 0) {
+          missingBox.style.display = 'none';
+        } else {
+          missingBox.style.display = 'flex';
+          missingBox.classList.toggle('has-missing', state.cartMissingCups > 0);
+          missingDisp.textContent = String(state.cartMissingCups);
+          missingNoteInp.style.display = state.cartMissingCups > 0 ? 'block' : 'none';
+          missingNoteInp.value = state.cartMissingNote;
+        }
+      }
 
       if (!container) return;
       if (state.cart.length === 0) {
@@ -3030,7 +3150,7 @@
     // 7. CHECKOUT, CASH CHANGE & PROMPTPAY QR
     // =========================================================================
     function openCheckoutModal(mode) {
-      const { totalAmount } = getCartSummary();
+      const { totalCups, totalAmount } = getCartSummary();
       if (state.cart.length === 0 || totalAmount <= 0) {
         showToast('กรุณาเลือกสินค้าลงตะกร้าก่อนชำระเงิน', 'error');
         return;
@@ -3041,10 +3161,20 @@
       const titleEl = document.getElementById('checkoutModalTitle');
       const chInfoEl = document.getElementById('checkoutChannelInfo');
       const amtEl = document.getElementById('checkoutAmountDisplay');
+      const missingBadgeEl = document.getElementById('checkoutMissingSummaryBadge');
       const confirmBtn = document.getElementById('confirmCheckoutBtn');
 
       amtEl.textContent = `฿${totalAmount.toLocaleString()}`;
       chInfoEl.innerHTML = getChannelBadgeHtml(state.channel);
+
+      if (missingBadgeEl) {
+        if (state.cartMissingCups > 0) {
+          const noteTxt = state.cartMissingNote ? ` (${escapeHtml(state.cartMissingNote)})` : '';
+          missingBadgeEl.innerHTML = `<span class="badge badge-missing">⚠️ บันทึกแก้วขาดในบิลนี้: ${state.cartMissingCups}/${totalCups} แก้ว${noteTxt}</span>`;
+        } else {
+          missingBadgeEl.innerHTML = '';
+        }
+      }
 
       const cashSec = document.getElementById('cashCheckoutSection');
       const qrSec = document.getElementById('qrCheckoutSection');
@@ -3183,12 +3313,17 @@
       const timeStr = now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
       const billNumber = `INV-${now.getFullYear().toString().slice(-2)}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${String(now.getTime()).slice(-4)}`;
 
+      const missingCups = Math.max(0, Math.min(totalCups, Math.round(Number(state.cartMissingCups) || 0)));
+      const missingNote = missingCups > 0 ? (state.cartMissingNote || '').trim() : '';
+
       const order = {
         id: billNumber,
         date: getTodayISO(),
         time: timeStr,
         channel: state.channel,
         orderNote,
+        missingCups,
+        missingNote,
         items: state.cart.map((c) => ({
           menuId: c.menuId,
           name: c.name,
@@ -3210,23 +3345,28 @@
 
       state.cart = [];
       state.channelOrderNote = '';
+      state.cartMissingCups = 0;
+      state.cartMissingNote = '';
       const posNoteInput = document.getElementById('channelOrderNoteInput');
       if (posNoteInput) posNoteInput.value = '';
+      const missingNoteInp = document.getElementById('cartMissingNoteInput');
+      if (missingNoteInp) missingNoteInp.value = '';
 
       closeCheckoutModal();
       renderCart();
       updateCheckoutButtonsForChannel();
       updateTopbarTodayRevenue();
 
+      const missingSuffix = missingCups > 0 ? ` • ⚠️ ขาด ${missingCups} แก้ว` : '';
       if (state.checkoutMode === 'cash' && cashChange > 0) {
-        showToast(`บันทึกบิล ${billNumber} สำเร็จ • เงินทอน ฿${cashChange.toLocaleString()}`, 'success');
+        showToast(`บันทึกบิล ${billNumber} สำเร็จ • เงินทอน ฿${cashChange.toLocaleString()}${missingSuffix}`, 'success');
       } else {
-        showToast(`บันทึกบิล ${billNumber} (฿${totalAmount.toLocaleString()}) สำเร็จ`, 'success');
+        showToast(`บันทึกบิล ${billNumber} (฿${totalAmount.toLocaleString()}) สำเร็จ${missingSuffix}`, 'success');
       }
     }
 
     // =========================================================================
-    // 8. SALES SUMMARY, BILL HISTORY, RECEIPT VIEW, CSV & LINE REPORT
+    // 8. SALES SUMMARY, MISSING CUPS TRACKING, BILL HISTORY & RECEIPT MODAL
     // =========================================================================
     function updateTopbarTodayRevenue() {
       const today = getTodayISO();
@@ -3258,7 +3398,7 @@
 
     function setHistoryChannelFilter(filter) {
       state.historyChannelFilter = filter;
-      ['all', 'walkin', 'takeaway', 'grab', 'lineman'].forEach((f) => {
+      ['all', 'walkin', 'takeaway', 'grab', 'lineman', 'missing'].forEach((f) => {
         const btn = document.getElementById(`hist-filter-${f}`);
         if (btn) btn.classList.toggle('active', f === filter);
       });
@@ -3269,6 +3409,39 @@
       if (state.salesDateMode === 'all') return state.orders;
       const targetDate = state.salesDateMode === 'today' ? getTodayISO() : state.salesSelectedDate;
       return state.orders.filter((o) => o.date === targetDate);
+    }
+
+    function adjustOrderMissingCups(orderId, delta) {
+      const idx = state.orders.findIndex((o) => o.id === orderId);
+      if (idx === -1) return;
+      const order = state.orders[idx];
+      const maxCups = Math.max(0, Number(order.totalCups) || 0);
+      const currentMissing = getOrderMissingCups(order);
+      const nextMissing = Math.max(0, Math.min(maxCups, currentMissing + delta));
+
+      order.missingCups = nextMissing;
+      if (nextMissing === 0) {
+        order.missingNote = '';
+      }
+
+      state.orders[idx] = order;
+      syncOrderToCloud(order);
+      renderSalesSummary();
+      openReceiptModal(orderId);
+      showToast(
+        nextMissing > 0
+          ? `อัปเดตบิล ${orderId}: ขาด ${nextMissing}/${maxCups} แก้ว`
+          : `อัปเดตบิล ${orderId}: ครบทุกแก้วแล้ว`,
+        'success'
+      );
+    }
+
+    function updateOrderMissingNote(orderId, noteText) {
+      const idx = state.orders.findIndex((o) => o.id === orderId);
+      if (idx === -1) return;
+      state.orders[idx].missingNote = String(noteText || '').trim();
+      syncOrderToCloud(state.orders[idx]);
+      renderSalesSummary();
     }
 
     function renderSalesSummary() {
@@ -3290,6 +3463,8 @@
 
       let totalSales = 0;
       let totalCups = 0;
+      let totalMissingCups = 0;
+      let missingBillsCount = 0;
       let walkinSales = 0, walkinBills = 0;
       let takeawaySales = 0, takeawayBills = 0;
       let grabSales = 0, grabBills = 0;
@@ -3300,8 +3475,12 @@
       dateOrders.forEach((o) => {
         const amt = Number(o.totalAmount) || 0;
         const cups = Number(o.totalCups) || 0;
+        const missing = getOrderMissingCups(o);
+
         totalSales += amt;
         totalCups += cups;
+        totalMissingCups += missing;
+        if (missing > 0) missingBillsCount += 1;
 
         if (o.channel === 'takeaway') {
           takeawaySales += amt;
@@ -3330,6 +3509,9 @@
       document.getElementById('kpiTotalCups').textContent = `${totalCups.toLocaleString()} แก้ว • เฉลี่ย ฿${avgTicket.toLocaleString()}/บิล`;
       document.getElementById('kpiTotalBills').textContent = `${dateOrders.length.toLocaleString()} บิล`;
 
+      document.getElementById('kpiMissingCups').textContent = `${totalMissingCups.toLocaleString()} แก้ว`;
+      document.getElementById('kpiMissingBills').textContent = `${missingBillsCount.toLocaleString()} บิลที่มีรายการขาด`;
+
       const scopeLabel = document.getElementById('kpiDateScopeLabel');
       if (scopeLabel) {
         scopeLabel.textContent = state.salesDateMode === 'all'
@@ -3351,6 +3533,7 @@
       if (lineTextEl) {
         lineTextEl.value = buildLineSummaryReport({
           totalSales, totalCups, totalBills: dateOrders.length, avgTicket,
+          totalMissingCups, missingBillsCount,
           walkinSales, walkinBills, takeawaySales, takeawayBills,
           grabSales, grabBills, linemanSales, linemanBills,
           cashTotal, nonCashTotal
@@ -3359,6 +3542,7 @@
 
       const filteredBills = dateOrders.filter((o) => {
         if (state.historyChannelFilter === 'all') return true;
+        if (state.historyChannelFilter === 'missing') return getOrderMissingCups(o) > 0;
         return o.channel === state.historyChannelFilter;
       });
 
@@ -3366,7 +3550,7 @@
       if (!tbody) return;
 
       if (filteredBills.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:24px; color:var(--text-muted);">ยังไม่มีบิลขายในช่วงเวลานี้</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:24px; color:var(--text-muted);">ยังไม่มีบิลขายในช่วงเวลานี้</td></tr>`;
         return;
       }
 
@@ -3386,12 +3570,22 @@
             ? `<div class="drink-subprice">หมายเหตุ: ${escapeHtml(o.orderNote)}</div>`
             : '';
 
+          const missing = getOrderMissingCups(o);
+          const totalOrderCups = Number(o.totalCups) || 0;
+          const missingStatusHtml = missing > 0
+            ? `
+              <span class="badge badge-missing">⚠️ ขาด ${missing}/${totalOrderCups} แก้ว</span>
+              ${o.missingNote ? `<div class="drink-subprice" style="color:var(--danger); margin-top:2px;">${escapeHtml(o.missingNote)}</div>` : ''}
+            `
+            : `<span class="drink-subprice" style="color:var(--emerald-dark);">✓ ครบ (${totalOrderCups} แก้ว)</span>`;
+
           return `
             <tr>
               <td><strong>${escapeHtml(o.id)}</strong><div class="drink-subprice">${escapeHtml(o.date)}</div></td>
               <td>${escapeHtml(o.time)}</td>
               <td>${getChannelBadgeHtml(o.channel)}${noteBadge}</td>
               <td>${escapeHtml(itemsDesc)}</td>
+              <td>${missingStatusHtml}</td>
               <td>${escapeHtml(o.paymentMethod)}</td>
               <td class="num-col">฿${Number(o.totalAmount).toLocaleString()}</td>
               <td style="white-space:nowrap;">
@@ -3471,6 +3665,9 @@
         `
         : '';
 
+      const missing = getOrderMissingCups(order);
+      const totalCups = Number(order.totalCups) || 0;
+
       document.getElementById('receiptModalTitle').textContent = `บิล ${order.id}`;
       document.getElementById('receiptModalBody').innerHTML = `
         <div class="receipt-paper">
@@ -3485,10 +3682,33 @@
           ${itemsHtml}
           <hr class="receipt-divider" />
           <div class="receipt-row" style="font-size:1.05rem;">
-            <strong>ยอดรวมสุทธิ (${order.totalCups} แก้ว)</strong>
+            <strong>ยอดรวมสุทธิ (${totalCups} แก้ว)</strong>
             <strong style="color:var(--amber-dark);">฿${Number(order.totalAmount).toLocaleString()}</strong>
           </div>
           ${cashExtra}
+
+          <div class="receipt-missing-panel">
+            <div class="receipt-row" style="margin-bottom:${missing > 0 ? '8px' : '0'};">
+              <div>
+                <strong style="color:var(--danger); font-size:0.88rem;">⚠️ จำนวนแก้วขาดในบิลนี้</strong>
+                <div class="drink-subprice">จากทั้งหมด ${totalCups} แก้ว</div>
+              </div>
+              <div class="qty-ctrl">
+                <button type="button" class="qty-btn" onclick="adjustOrderMissingCups('${order.id}', -1)" ${missing <= 0 ? 'disabled' : ''}>-</button>
+                <span style="min-width:26px; text-align:center; font-weight:900; color:var(--danger);">${missing}</span>
+                <button type="button" class="qty-btn" onclick="adjustOrderMissingCups('${order.id}', 1)" ${missing >= totalCups ? 'disabled' : ''}>+</button>
+              </div>
+            </div>
+            ${missing > 0 ? `
+              <input
+                type="text"
+                value="${escapeHtml(order.missingNote || '')}"
+                placeholder="หมายเหตุของขาด (เช่น ขาดชาไทย 1 แก้ว)"
+                style="width:100%; font-size:0.82rem; padding:7px 10px;"
+                onchange="updateOrderMissingNote('${order.id}', this.value)"
+              />
+            ` : ''}
+          </div>
         </div>
       `;
       document.getElementById('receiptModal').classList.add('open');
@@ -3516,6 +3736,7 @@
         `📅 วันที่: ${dateLabel}`,
         `━━━━━━━━━━━━━━`,
         `💰 ยอดขายรวมสุทธิ: ฿${stats.totalSales.toLocaleString()} (${stats.totalBills} บิล / ${stats.totalCups} แก้ว)`,
+        `⚠️ แก้วขาดรวมทั้งหมด: ${stats.totalMissingCups.toLocaleString()} แก้ว (${stats.missingBillsCount} บิล)`,
         `📈 เฉลี่ยต่อบิล: ฿${stats.avgTicket.toLocaleString()}`,
         `🏪 หน้าร้าน (Walk-in): ฿${stats.walkinSales.toLocaleString()} (${stats.walkinBills} บิล)`,
         `🛍️ กลับบ้าน (Take Away): ฿${stats.takeawaySales.toLocaleString()} (${stats.takeawayBills} บิล)`,
@@ -3594,7 +3815,9 @@
         'ช่องทาง',
         'หมายเหตุ/เลขออร์เดอร์',
         'รายการสินค้า',
-        'จำนวนแก้ว',
+        'จำนวนแก้วทั้งหมด',
+        'แก้วขาด (แก้ว)',
+        'หมายเหตุของขาด',
         'วิธีชำระเงิน',
         'ยอดรวม'
       ];
@@ -3611,6 +3834,8 @@
           })
           .join(' ; ');
 
+        const missing = getOrderMissingCups(o);
+
         lines.push(
           [
             o.id,
@@ -3620,6 +3845,8 @@
             o.orderNote || '-',
             itemsText,
             o.totalCups,
+            missing,
+            o.missingNote || '-',
             o.paymentMethod,
             o.totalAmount
           ]
@@ -3976,6 +4203,7 @@
       renderPosMenu,
       clearCart,
       clearCustomerOrder,
+      changeCartMissingCups,
       openCheckoutModal,
       closeCheckoutModal,
       setQuickCash,
@@ -3984,6 +4212,8 @@
       setSalesDateMode,
       setHistoryChannelFilter,
       clearFilteredOrders,
+      adjustOrderMissingCups,
+      updateOrderMissingNote,
       exportSalesCsv,
       copyLineSummary,
       toggleLinePreview,
