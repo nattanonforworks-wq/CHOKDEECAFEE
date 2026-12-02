@@ -1470,7 +1470,7 @@
                 <th>เวลา</th>
                 <th>ช่องทาง</th>
                 <th>รายการสินค้า</th>
-                <th>สถานะแก้วขาด</th>
+                <th>จำนวนแก้วที่ขาย</th>
                 <th>ชำระโดย</th>
                 <th class="num-col">ยอดรวม</th>
                 <th>จัดการ</th>
@@ -3577,7 +3577,7 @@
               <span class="badge badge-missing">⚠️ ขาด ${missing}/${totalOrderCups} แก้ว</span>
               ${o.missingNote ? `<div class="drink-subprice" style="color:var(--danger); margin-top:2px;">${escapeHtml(o.missingNote)}</div>` : ''}
             `
-            : `<span class="drink-subprice" style="color:var(--emerald-dark);">✓ ครบ (${totalOrderCups} แก้ว)</span>`;
+            : `<span class="drink-subprice" style="color:var(--emerald-dark);">✓ จำนวน (${totalOrderCups} แก้ว)</span>`;
 
           return `
             <tr>
