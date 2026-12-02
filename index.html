@@ -786,7 +786,7 @@
 
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 12px;
       margin-bottom: 16px;
     }
@@ -818,6 +818,18 @@
       margin-top: 2px;
     }
 
+    .kpi-breakdown {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-soft);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-espresso);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
     .report-actions {
       display: flex;
       flex-wrap: wrap;
@@ -835,7 +847,7 @@
 
     .line-preview-box textarea {
       width: 100%;
-      min-height: 225px;
+      min-height: 265px;
       background: var(--surface-soft);
       font-size: 0.86rem;
       line-height: 1.55;
@@ -1364,7 +1376,7 @@
       <div class="section-head">
         <div>
           <h2 class="section-title">สรุปยอดขายและประวัติบิล</h2>
-          <p class="section-sub">แยกยอดขาย 4 ช่องทาง, สรุปจำนวนแก้วขาดต่อบิลและรวมทั้งหมด</p>
+          <p class="section-sub">แยกยอดขายและจำนวนแก้ว 4 ช่องทาง และแยกเงินสด/เงินโอนพร้อมเพย์</p>
         </div>
         <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
           <input type="date" id="salesDateInput" onchange="setSalesDateMode('date', this.value)" />
@@ -1389,35 +1401,34 @@
           <div id="kpiTotalBills" class="kpi-value">0 บิล</div>
           <div id="kpiDateScopeLabel" class="kpi-meta">วันที่เลือก</div>
         </div>
-        <div class="kpi-card" style="border-color: rgba(220, 38, 38, 0.35);">
-          <div class="kpi-label" style="color:var(--danger);">⚠️ แก้วขาดรวมทั้งหมด</div>
-          <div id="kpiMissingCups" class="kpi-value" style="color:var(--danger);">0 แก้ว</div>
-          <div id="kpiMissingBills" class="kpi-meta">0 บิลที่มีรายการขาด</div>
-        </div>
         <div class="kpi-card">
           <div class="kpi-label">🏪 หน้าร้าน (Walk-in)</div>
           <div id="kpiWalkinSales" class="kpi-value" style="color:var(--emerald-dark);">฿0</div>
-          <div id="kpiWalkinBills" class="kpi-meta">0 บิล</div>
+          <div id="kpiWalkinBills" class="kpi-meta">0 บิล • 0 แก้ว</div>
+          <div id="kpiWalkinPayCups" class="kpi-breakdown">เงินสด 0 แก้ว • โอน/พร้อมเพย์ 0 แก้ว</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">🛍️ กลับบ้าน (Take Away)</div>
           <div id="kpiTakeawaySales" class="kpi-value" style="color:var(--takeaway-dark);">฿0</div>
-          <div id="kpiTakeawayBills" class="kpi-meta">0 บิล</div>
+          <div id="kpiTakeawayBills" class="kpi-meta">0 บิล • 0 แก้ว</div>
+          <div id="kpiTakeawayPayCups" class="kpi-breakdown">เงินสด 0 แก้ว • โอน/พร้อมเพย์/แอป 0 แก้ว</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">🟢 Grab</div>
           <div id="kpiGrabSales" class="kpi-value" style="color:var(--grab-dark);">฿0</div>
-          <div id="kpiGrabBills" class="kpi-meta">0 บิล</div>
+          <div id="kpiGrabBills" class="kpi-meta">0 บิล • 0 แก้ว</div>
+          <div id="kpiGrabPayCups" class="kpi-breakdown">เงินสด 0 แก้ว • แอป/โอน 0 แก้ว</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">🟩 LINE MAN</div>
           <div id="kpiLinemanSales" class="kpi-value" style="color:var(--line-dark);">฿0</div>
-          <div id="kpiLinemanBills" class="kpi-meta">0 บิล</div>
+          <div id="kpiLinemanBills" class="kpi-meta">0 บิล • 0 แก้ว</div>
+          <div id="kpiLinemanPayCups" class="kpi-breakdown">เงินสด 0 แก้ว • แอป/โอน 0 แก้ว</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">💵 เงินสด vs 📱 พร้อมเพย์/แอป</div>
+          <div class="kpi-label">💵 เงินสด vs 📱 โอน/พร้อมเพย์/แอป</div>
           <div id="kpiPaymentSplit" class="kpi-value" style="font-size:1.05rem;">฿0 / ฿0</div>
-          <div class="kpi-meta">เงินสด / พร้อมเพย์·โอน·แอป</div>
+          <div id="kpiPaymentCupsSplit" class="kpi-meta">เงินสด 0 แก้ว / โอน·พร้อมเพย์·แอป 0 แก้ว</div>
         </div>
       </div>
 
@@ -2198,6 +2209,10 @@
       const maxCups = Math.max(0, Math.round(Number(order?.totalCups) || 0));
       const rawMissing = Math.max(0, Math.round(Number(order?.missingCups) || 0));
       return Math.min(maxCups, rawMissing);
+    }
+
+    function isCashPayment(paymentMethod) {
+      return String(paymentMethod || '').trim() === 'เงินสด';
     }
 
     // =========================================================================
@@ -3366,7 +3381,7 @@
     }
 
     // =========================================================================
-    // 8. SALES SUMMARY, MISSING CUPS TRACKING, BILL HISTORY & RECEIPT MODAL
+    // 8. SALES SUMMARY, CHANNEL + PAYMENT CUPS BREAKDOWN & RECEIPT MODAL
     // =========================================================================
     function updateTopbarTodayRevenue() {
       const today = getTodayISO();
@@ -3465,41 +3480,45 @@
       let totalCups = 0;
       let totalMissingCups = 0;
       let missingBillsCount = 0;
-      let walkinSales = 0, walkinBills = 0;
-      let takeawaySales = 0, takeawayBills = 0;
-      let grabSales = 0, grabBills = 0;
-      let linemanSales = 0, linemanBills = 0;
+
+      const breakdown = {
+        walkin: { sales: 0, bills: 0, cups: 0, cashCups: 0, nonCashCups: 0, cashSales: 0, nonCashSales: 0 },
+        takeaway: { sales: 0, bills: 0, cups: 0, cashCups: 0, nonCashCups: 0, cashSales: 0, nonCashSales: 0 },
+        grab: { sales: 0, bills: 0, cups: 0, cashCups: 0, nonCashCups: 0, cashSales: 0, nonCashSales: 0 },
+        lineman: { sales: 0, bills: 0, cups: 0, cashCups: 0, nonCashCups: 0, cashSales: 0, nonCashSales: 0 }
+      };
+
       let cashTotal = 0;
       let nonCashTotal = 0;
+      let cashCupsTotal = 0;
+      let nonCashCupsTotal = 0;
 
       dateOrders.forEach((o) => {
         const amt = Number(o.totalAmount) || 0;
         const cups = Number(o.totalCups) || 0;
         const missing = getOrderMissingCups(o);
+        const chKey = CHANNELS.includes(o.channel) ? o.channel : 'walkin';
+        const isCash = isCashPayment(o.paymentMethod);
 
         totalSales += amt;
         totalCups += cups;
         totalMissingCups += missing;
         if (missing > 0) missingBillsCount += 1;
 
-        if (o.channel === 'takeaway') {
-          takeawaySales += amt;
-          takeawayBills += 1;
-        } else if (o.channel === 'grab') {
-          grabSales += amt;
-          grabBills += 1;
-        } else if (o.channel === 'lineman') {
-          linemanSales += amt;
-          linemanBills += 1;
-        } else {
-          walkinSales += amt;
-          walkinBills += 1;
-        }
+        breakdown[chKey].sales += amt;
+        breakdown[chKey].bills += 1;
+        breakdown[chKey].cups += cups;
 
-        if (o.paymentMethod === 'เงินสด') {
+        if (isCash) {
           cashTotal += amt;
+          cashCupsTotal += cups;
+          breakdown[chKey].cashCups += cups;
+          breakdown[chKey].cashSales += amt;
         } else {
           nonCashTotal += amt;
+          nonCashCupsTotal += cups;
+          breakdown[chKey].nonCashCups += cups;
+          breakdown[chKey].nonCashSales += amt;
         }
       });
 
@@ -3509,9 +3528,6 @@
       document.getElementById('kpiTotalCups').textContent = `${totalCups.toLocaleString()} แก้ว • เฉลี่ย ฿${avgTicket.toLocaleString()}/บิล`;
       document.getElementById('kpiTotalBills').textContent = `${dateOrders.length.toLocaleString()} บิล`;
 
-      document.getElementById('kpiMissingCups').textContent = `${totalMissingCups.toLocaleString()} แก้ว`;
-      document.getElementById('kpiMissingBills').textContent = `${missingBillsCount.toLocaleString()} บิลที่มีรายการขาด`;
-
       const scopeLabel = document.getElementById('kpiDateScopeLabel');
       if (scopeLabel) {
         scopeLabel.textContent = state.salesDateMode === 'all'
@@ -3519,24 +3535,46 @@
           : `วันที่ ${state.salesSelectedDate || getTodayISO()}`;
       }
 
-      document.getElementById('kpiWalkinSales').textContent = `฿${walkinSales.toLocaleString()}`;
-      document.getElementById('kpiWalkinBills').textContent = `${walkinBills} บิล`;
-      document.getElementById('kpiTakeawaySales').textContent = `฿${takeawaySales.toLocaleString()}`;
-      document.getElementById('kpiTakeawayBills').textContent = `${takeawayBills} บิล`;
-      document.getElementById('kpiGrabSales').textContent = `฿${grabSales.toLocaleString()}`;
-      document.getElementById('kpiGrabBills').textContent = `${grabBills} บิล`;
-      document.getElementById('kpiLinemanSales').textContent = `฿${linemanSales.toLocaleString()}`;
-      document.getElementById('kpiLinemanBills').textContent = `${linemanBills} บิล`;
+      document.getElementById('kpiWalkinSales').textContent = `฿${breakdown.walkin.sales.toLocaleString()}`;
+      document.getElementById('kpiWalkinBills').textContent = `${breakdown.walkin.bills} บิล • ${breakdown.walkin.cups.toLocaleString()} แก้ว`;
+      document.getElementById('kpiWalkinPayCups').innerHTML =
+        `💵 เงินสด: <strong>${breakdown.walkin.cashCups} แก้ว</strong> (฿${breakdown.walkin.cashSales.toLocaleString()})<br/>` +
+        `📱 โอน/พร้อมเพย์: <strong>${breakdown.walkin.nonCashCups} แก้ว</strong> (฿${breakdown.walkin.nonCashSales.toLocaleString()})`;
+
+      document.getElementById('kpiTakeawaySales').textContent = `฿${breakdown.takeaway.sales.toLocaleString()}`;
+      document.getElementById('kpiTakeawayBills').textContent = `${breakdown.takeaway.bills} บิล • ${breakdown.takeaway.cups.toLocaleString()} แก้ว`;
+      document.getElementById('kpiTakeawayPayCups').innerHTML =
+        `💵 เงินสด: <strong>${breakdown.takeaway.cashCups} แก้ว</strong> (฿${breakdown.takeaway.cashSales.toLocaleString()})<br/>` +
+        `📱 โอน/พร้อมเพย์/แอป: <strong>${breakdown.takeaway.nonCashCups} แก้ว</strong> (฿${breakdown.takeaway.nonCashSales.toLocaleString()})`;
+
+      document.getElementById('kpiGrabSales').textContent = `฿${breakdown.grab.sales.toLocaleString()}`;
+      document.getElementById('kpiGrabBills').textContent = `${breakdown.grab.bills} บิล • ${breakdown.grab.cups.toLocaleString()} แก้ว`;
+      document.getElementById('kpiGrabPayCups').innerHTML =
+        `💵 เงินสด: <strong>${breakdown.grab.cashCups} แก้ว</strong> • 📱 แอป/โอน: <strong>${breakdown.grab.nonCashCups} แก้ว</strong>`;
+
+      document.getElementById('kpiLinemanSales').textContent = `฿${breakdown.lineman.sales.toLocaleString()}`;
+      document.getElementById('kpiLinemanBills').textContent = `${breakdown.lineman.bills} บิล • ${breakdown.lineman.cups.toLocaleString()} แก้ว`;
+      document.getElementById('kpiLinemanPayCups').innerHTML =
+        `💵 เงินสด: <strong>${breakdown.lineman.cashCups} แก้ว</strong> • 📱 แอป/โอน: <strong>${breakdown.lineman.nonCashCups} แก้ว</strong>`;
+
       document.getElementById('kpiPaymentSplit').textContent = `฿${cashTotal.toLocaleString()} / ฿${nonCashTotal.toLocaleString()}`;
+      document.getElementById('kpiPaymentCupsSplit').textContent =
+        `เงินสด ${cashCupsTotal.toLocaleString()} แก้ว / โอน·พร้อมเพย์·แอป ${nonCashCupsTotal.toLocaleString()} แก้ว`;
 
       const lineTextEl = document.getElementById('lineSummaryText');
       if (lineTextEl) {
         lineTextEl.value = buildLineSummaryReport({
-          totalSales, totalCups, totalBills: dateOrders.length, avgTicket,
-          totalMissingCups, missingBillsCount,
-          walkinSales, walkinBills, takeawaySales, takeawayBills,
-          grabSales, grabBills, linemanSales, linemanBills,
-          cashTotal, nonCashTotal
+          totalSales,
+          totalCups,
+          totalBills: dateOrders.length,
+          avgTicket,
+          totalMissingCups,
+          missingBillsCount,
+          breakdown,
+          cashTotal,
+          nonCashTotal,
+          cashCupsTotal,
+          nonCashCupsTotal
         });
       }
 
@@ -3731,6 +3769,8 @@
         ? 'ทั้งหมด'
         : (state.salesSelectedDate || getTodayISO());
 
+      const { walkin, takeaway, grab, lineman } = stats.breakdown;
+
       return [
         `📊 สรุปยอดขาย ${state.settings.shopName}`,
         `📅 วันที่: ${dateLabel}`,
@@ -3738,13 +3778,14 @@
         `💰 ยอดขายรวมสุทธิ: ฿${stats.totalSales.toLocaleString()} (${stats.totalBills} บิล / ${stats.totalCups} แก้ว)`,
         `⚠️ แก้วขาดรวมทั้งหมด: ${stats.totalMissingCups.toLocaleString()} แก้ว (${stats.missingBillsCount} บิล)`,
         `📈 เฉลี่ยต่อบิล: ฿${stats.avgTicket.toLocaleString()}`,
-        `🏪 หน้าร้าน (Walk-in): ฿${stats.walkinSales.toLocaleString()} (${stats.walkinBills} บิล)`,
-        `🛍️ กลับบ้าน (Take Away): ฿${stats.takeawaySales.toLocaleString()} (${stats.takeawayBills} บิล)`,
-        `🟢 Grab: ฿${stats.grabSales.toLocaleString()} (${stats.grabBills} บิล)`,
-        `🟩 LINE MAN: ฿${stats.linemanSales.toLocaleString()} (${stats.linemanBills} บิล)`,
         `━━━━━━━━━━━━━━`,
-        `💵 เงินสด: ฿${stats.cashTotal.toLocaleString()}`,
-        `📱 พร้อมเพย์/โอน/แอป: ฿${stats.nonCashTotal.toLocaleString()}`
+        `🏪 หน้าร้าน: ฿${walkin.sales.toLocaleString()} (${walkin.cups} แก้ว) [เงินสด ${walkin.cashCups} แก้ว / โอน·พร้อมเพย์ ${walkin.nonCashCups} แก้ว]`,
+        `🛍️ กลับบ้าน: ฿${takeaway.sales.toLocaleString()} (${takeaway.cups} แก้ว) [เงินสด ${takeaway.cashCups} แก้ว / โอน·พร้อมเพย์·แอป ${takeaway.nonCashCups} แก้ว]`,
+        `🟢 Grab: ฿${grab.sales.toLocaleString()} (${grab.cups} แก้ว) [เงินสด ${grab.cashCups} แก้ว / แอป·โอน ${grab.nonCashCups} แก้ว]`,
+        `🟩 LINE MAN: ฿${lineman.sales.toLocaleString()} (${lineman.cups} แก้ว) [เงินสด ${lineman.cashCups} แก้ว / แอป·โอน ${lineman.nonCashCups} แก้ว]`,
+        `━━━━━━━━━━━━━━`,
+        `💵 รวมเงินสด: ฿${stats.cashTotal.toLocaleString()} (${stats.cashCupsTotal.toLocaleString()} แก้ว)`,
+        `📱 รวมโอน/พร้อมเพย์/แอป: ฿${stats.nonCashTotal.toLocaleString()} (${stats.nonCashCupsTotal.toLocaleString()} แก้ว)`
       ].join('\n');
     }
 
